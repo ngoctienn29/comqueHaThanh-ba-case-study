@@ -1,0 +1,216 @@
+# Com Que Ha Thanh – Restaurant Website · Business Analysis Case Study
+
+> Individual course project, *Web Application Design & Implementation*, Thuongmai University (May 2026).
+> **Nguyen Ngoc Tien** – Business Analyst & Developer
+
+A website for a traditional Hanoi-style restaurant: customers browse the menu, order online (dine-in or delivery), pay by cash or VietQR bank transfer and book a table in advance; staff run menu, tables, reservations, orders and payments from one admin area.
+
+This repository documents the **business analysis work** behind the project – from the current manual process to requirements, models and acceptance criteria – and how I traced the finished product back to the specification and fixed the gaps I found.
+
+### At a glance
+
+| 4 user roles | 2 core processes | 20 use cases specified | 16 business rules | 16 user stories | 7-table data model | 9 gaps found · 6 fixed |
+|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
+
+| Document | What it contains |
+|---|---|
+| [Business Requirements](docs/01-business-requirements.md) | Objectives, stakeholders, scope, business rules, non-functional requirements, assumptions |
+| [Use Case Specifications](docs/02-use-case-specifications.md) | Actors, use case catalogue and detailed specifications of the key flows |
+| [User Stories & Acceptance Criteria](docs/03-user-stories.md) | Epics, prioritised stories (MoSCoW), Given/When/Then acceptance criteria |
+| [Data Dictionary](docs/04-data-dictionary.md) | 7 tables, columns, constraints and status values |
+
+---
+
+## 1. Business context
+
+| | |
+|---|---|
+| **Business** | Com Que Ha Thanh – home-style Hanoi dishes, dine-in and delivery, for local residents and office workers |
+| **Problem** | Bookings and orders are taken by phone and written by hand; the menu is not online; transfers are checked by scrolling the banking app; the owner has no daily view of orders and revenue |
+| **Goal** | One website that promotes the restaurant, takes orders and reservations online, and gives staff a single place to process them and see results |
+
+## 2. Stakeholders and user roles
+
+| Role | Needs | Main functions |
+|---|---|---|
+| **Guest** (not logged in) | See what the restaurant offers before visiting | View home page, menu and contact details; register; log in |
+| **Customer** (inherits Guest) | Order or book quickly, pay conveniently, follow up | Cart, checkout (cash / VietQR), table booking, order history, profile |
+| **Staff** | Process orders, payments and bookings during service | Update order status, confirm payments, approve bookings, manage tables and menu, reports |
+| **Admin** (owner, inherits Staff) | Control the system and its users | Everything staff can do, plus user and role management |
+| *Email service, VietQR* | *Supporting systems* | *Send password-reset OTP; generate bank-transfer QR codes* |
+
+## 3. As-Is → To-Be
+
+| As-Is (manual) | Pain point | To-Be (website) | Requirement |
+|---|---|---|---|
+| Customers phone to ask about dishes and prices | Busy line at peak hours, menu not visible online | Public menu by category with search, prices and *out of stock* labels | UC-MN-01, BR-10 |
+| Staff write table bookings in a notebook | Double bookings, groups larger than the table | Online booking with slot and capacity checks; staff approve | UC-RS-01/02, BR-05, BR-13 |
+| Orders taken by phone and written on paper | Wrong dishes or totals, lost orders | Cart and checkout; order and items saved together with a unique order number | UC-OD-01/03, BR-07, BR-08 |
+| Customer transfers money with a free-text note | Hard to tell which transfer belongs to which order | VietQR with the amount and **order number** pre-filled; staff confirm payment against the bank statement | BR-14, BR-15 |
+| Tables marked free/busy by memory | Tables shown busy after guests leave | Table status updated automatically by bookings and orders | BR-16 |
+| Owner adds up the day from paper | No reliable revenue figure | Dashboard and reports based on paid orders; Excel export | US-13, US-14 |
+
+## 4. Scope
+
+**In scope:** accounts (register, login, OTP password reset, profile, user management), menu (dishes, availability, search), cart and checkout with VietQR, payment confirmation, tables and reservations, order processing, dashboard, reports and Excel export.
+
+**Out of scope for this version:** delivery tracking and shipper management, automatic payment confirmation from the bank, promotions and loyalty points, multi-branch support, dish category management.
+
+## 5. Key business processes (To-Be)
+
+Swimlane diagrams in simplified BPMN notation (○ start, ◎ end, ◇ decision, dashed line = optional path). Both diagrams match the behaviour of the delivered website.
+
+**Process 1 – Online order and payment**
+
+![Online order and payment process](assets/diagrams/process-order.png)
+
+Order status lifecycle:
+
+```mermaid
+stateDiagram-v2
+  direction LR
+  [*] --> Pending: Customer places order
+  Pending --> Confirmed: Staff accepts
+  Confirmed --> Preparing
+  Preparing --> Ready
+  Ready --> Completed: Paid and served / delivered
+  Pending --> Cancelled
+  Confirmed --> Cancelled
+  Preparing --> Cancelled
+  Ready --> Cancelled
+  Completed --> [*]
+  Cancelled --> [*]
+```
+
+Payment status is tracked separately (*Unpaid → Paid*). Staff may skip forward (e.g. Confirmed → Ready) but never move back, and an order can only be completed once it is paid.
+
+**Process 2 – Table reservation**
+
+![Table reservation process](assets/diagrams/process-reservation.png)
+
+```mermaid
+stateDiagram-v2
+  direction LR
+  [*] --> Pending: Customer submits booking (table → Reserved)
+  Pending --> Confirmed: Staff accepts
+  Pending --> Cancelled: Staff rejects
+  Confirmed --> Completed: Guests served (table → Available)
+  Confirmed --> Cancelled: No-show or customer called to cancel (table → Available)
+  Completed --> [*]
+  Cancelled --> [*]
+```
+
+## 6. Use case model
+
+![Use case overview](assets/diagrams/uc-overview.png)
+
+Login is written as a precondition, not drawn as «include»; «extend» is used only for optional behaviour.
+
+| Module | Use cases |
+|---|---|
+| Account | Register · Log in · Reset password by OTP «extend» Log in · Log out · Update profile · *Admin:* add / update / delete account |
+| Menu | View menu · Search / filter dishes «extend» View menu · *Staff:* add / edit / delete dish · set availability |
+| Tables & reservations | Book a table · Pay deposit by VietQR «extend» Book a table · *Staff:* approve / reject reservation · add table · update table status · delete table |
+| Cart & orders | Add to cart · Update cart · Checkout · Pay by VietQR «extend» Checkout · View my orders · *Staff:* view / filter orders · update order status · confirm payment · export to Excel |
+| Reports | *Staff:* revenue, order and customer reports |
+
+<details>
+<summary>Module use case diagrams</summary>
+
+| Account | Menu |
+|---|---|
+| ![](assets/diagrams/uc-account.png) | ![](assets/diagrams/uc-menu.png) |
+| **Tables & reservations** | **Cart & orders** |
+| ![](assets/diagrams/uc-reservation.png) | ![](assets/diagrams/uc-cart-order.png) |
+
+</details>
+
+## 7. Data model
+
+![ERD](assets/diagrams/erd.png)
+
+7 tables in crow's foot notation. The cart lives in the user session, so it has no table; data is written to `orders` and `order_items` only when the customer places the order. Details in the [data dictionary](docs/04-data-dictionary.md).
+
+## 8. Key business rules
+
+| ID | Rule |
+|---|---|
+| BR-01 | Username, email and phone number must each be unique per account |
+| BR-02 | Phone numbers have 10 digits and start with 0 |
+| BR-03 | A password-reset OTP has 6 digits, expires after 10 minutes and allows at most 5 wrong attempts |
+| BR-04 | Only logged-in customers can order or book a table; guests can only browse |
+| BR-05 | A reservation cannot be in the past, and a table cannot be booked twice for the same date and time |
+| BR-06 | A booking deposit is optional; if paid, it must be at least 200,000 VND |
+| BR-07 | Delivery orders require an address; dine-in orders are linked to an available table |
+| BR-08 | Order total = sum of (unit price × quantity); every order has a unique order number |
+| BR-09 | New orders and reservations start as *Pending*; only staff/admin can change their status |
+| BR-10 | *Out of stock* dishes stay visible on the menu but cannot be added to the cart |
+| BR-11 | Order status only moves forward; completed or cancelled orders and reservations are locked |
+| BR-12 | A dish that appears in any order cannot be deleted; it is set to *out of stock* instead |
+| BR-13 | Guests per booking: from 1 up to the capacity of the selected table |
+| BR-14 | An order can be marked *Completed* only after staff confirm the payment |
+| BR-15 | The VietQR transfer note is the order number, so every transfer can be matched to one order |
+| BR-16 | Table status follows the process: booked → *Reserved*, dine-in order → *Occupied*, completed or cancelled → *Available* |
+
+## 9. Traceability
+
+| Business objective | Requirements | User stories | Verified by |
+|---|---|---|---|
+| BO-01 Show the menu online | UC-MN-01, BR-10 | US-04, US-05 | AC US-05 |
+| BO-02 Take orders and payments online | UC-OD-01…04, BR-07, BR-08, BR-11, BR-14, BR-15 | US-07, US-08, US-09, US-10, US-16 | AC US-08, US-10, US-16 |
+| BO-03 Take table bookings online | UC-RS-01/02, BR-05, BR-06, BR-13 | US-11, US-12 | AC US-11, US-12 |
+| BO-04 One admin area for staff | UC-MN-02…04, UC-RS-03…05, UC-AC-05…07, BR-12, BR-16 | US-06, US-15 | AC US-15 |
+| BO-05 Daily view of results | Reports, Excel export, BR-14 | US-13, US-14 | Revenue counts paid orders only |
+
+## 10. From wireframe to product
+
+| Wireframe | Final UI |
+|---|---|
+| ![](assets/wireframes/02-menu.jpg) | ![](assets/screenshots/05-menu.jpg) |
+| ![](assets/wireframes/04-checkout.jpg) | ![](assets/screenshots/07-checkout-vietqr.jpg) |
+| ![](assets/wireframes/06-reservation.jpg) | ![](assets/screenshots/09-reservation.jpg) |
+| ![](assets/wireframes/10-admin-reservations.jpg) | ![](assets/screenshots/12-admin-reservations.jpg) |
+
+All [wireframes](assets/wireframes/) and [screenshots](assets/screenshots/) are in the `assets` folder. Personal data in screenshots has been blurred.
+
+## 11. Review findings and fixes
+
+After building the system I walked every process end to end against the specification, logged the gaps as I would in a real project and fixed those within scope. Each fix was tested with valid, invalid and boundary cases from the acceptance criteria.
+
+| # | Finding | Impact | Action | Status |
+|---|---|---|---|---|
+| 1 | No screen let staff mark an order as paid, while the dashboard counted only paid orders | Dashboard revenue was always 0 | Added *Confirm payment* for staff; *Completed* now requires a paid order | ✅ Fixed |
+| 2 | VietQR transfer note was the same fixed text for every order | Transfers could not be matched to orders | Order number is assigned when checkout opens and used as the transfer note; QR shown again on the confirmation page | ✅ Fixed |
+| 3 | Order status could be changed in any direction, including reopening completed or cancelled orders | Order history and revenue could be altered | Status only moves forward; completed / cancelled orders are locked; cancelling asks for confirmation | ✅ Fixed |
+| 4 | Dine-in table stayed *Occupied* after the order finished | Free tables could not be selected | Table is released when a dine-in order is completed or cancelled | ✅ Fixed |
+| 5 | Deleting a sold dish also deleted its order lines (cascading foreign key) | Sales history and revenue lost | Sold dishes are switched to *out of stock* instead of being deleted | ✅ Fixed |
+| 6 | Guest count was not checked against table capacity | A 6-person group could book a 4-seat table | Server and form limit guests to the table's capacity | ✅ Fixed |
+| 7 | Double booking is blocked only for the exact same time (18:00 vs 18:30 is allowed) | Two groups may arrive for one table | Agree a standard dining time with the owner, then block overlapping slots | Open – business decision |
+| 8 | Booking page promises "cancelled automatically after 15 minutes late", but nothing does this | Customers are told a rule the system does not apply | Decide the no-show policy; add a scheduled job or remove the promise | Open – business decision |
+| 9 | Deleting a table removes its past reservations; accounts cannot be locked | Lost booking history; abusive users cannot be blocked | RESTRICT foreign key or deactivate tables; add account status | Open |
+
+## 12. Assumptions and open questions
+
+Assumptions made because this was an individual project without a real client – each would be confirmed with the restaurant owner:
+
+| # | Question for the owner | Why it matters |
+|---|---|---|
+| Q1 | How long does a table booking last (90 or 120 minutes)? | Needed to block overlapping bookings (finding 7) |
+| Q2 | What happens to late guests – how many minutes, and is the deposit kept? | Defines the no-show rule (finding 8) and deposit refund |
+| Q3 | Delivery area and fee? | Delivery address is currently free text with no fee |
+| Q4 | Who may confirm payments – any staff or only the cashier/owner? | Separation of duties for cash handling |
+| Q5 | Should customers cancel orders or bookings online? | Today they must call the restaurant |
+
+**Proposed success measures** (targets to agree with the owner, not measured results): share of orders placed online · phone calls per day at peak hours · double bookings per month · time to reconcile the day's bank transfers.
+
+## 13. Tools
+
+| Area | Tools |
+|---|---|
+| Analysis & modelling | UML use case diagrams (Draw.io), swimlane process diagrams (BPMN notation), ERD in crow's foot notation (DBML / dbdiagram.io) |
+| UI design | Low-fidelity wireframes for 11 screens |
+| Build & data | PHP 8, MySQL 8 (PDO), HTML/CSS/JS, PHPMailer (OTP email), VietQR API, XAMPP |
+
+---
+
+*Contact: Nguyen Ngoc Tien · work.nguyenngoctien29@gmail.com*
