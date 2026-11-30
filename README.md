@@ -93,10 +93,10 @@ stateDiagram-v2
   direction LR
   [*] --> Pending: Customer submits booking (slot held by date/time)
   Pending --> Confirmed: Staff accepts (deposit verified if any)
-  Pending --> Cancelled: Staff rejects (slot released; refund deposit if paid)
+  Pending --> Cancelled: Staff rejects (slot released, refund deposit if paid)
   Confirmed --> Seated: Guests arrive (table → Occupied)
   Seated --> Completed: Guests finish dining (table → Available)
-  Confirmed --> Cancelled: No-show or customer cancels (slot released; apply deposit policy)
+  Confirmed --> Cancelled: No-show or customer cancels (slot released, apply deposit policy)
   Completed --> [*]
   Cancelled --> [*]
 ```
