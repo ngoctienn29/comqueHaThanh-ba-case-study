@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="drawio" version="26.0.0">
+  <diagram id="uc-account_drawio" name="Use Case - Account Management">
+    <mxGraphModel dx="960" dy="560" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="960" pageHeight="560" background="#ffffff">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="sys" value="Account Management" style="rounded=0;whiteSpace=wrap;html=1;verticalAlign=top;align=left;spacingLeft=12;spacingTop=8;fontFamily=Helvetica;fontSize=13;fontStyle=1;fillColor=#ffffff;strokeColor=#2c3e50;strokeWidth=1.5;container=1;pointerEvents=0;" vertex="1" parent="1">
+          <mxGeometry x="180" y="30" width="540" height="500" as="geometry" />
+        </mxCell>
+        <mxCell id="a_guest" value="Guest" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#ffffff;strokeColor=#2c3e50;strokeWidth=1.5;fontFamily=Helvetica;fontSize=11;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="60" y="110" width="34" height="64" as="geometry" />
+        </mxCell>
+        <mxCell id="a_cust" value="Customer" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#ffffff;strokeColor=#2c3e50;strokeWidth=1.5;fontFamily=Helvetica;fontSize=11;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="60" y="330" width="34" height="64" as="geometry" />
+        </mxCell>
+        <mxCell id="a_email" value="«actor»&amp;#xa;Email Service" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f5f7fa;strokeColor=#555555;strokeWidth=1.4;fontFamily=Helvetica;fontSize=11;fontStyle=1;fontColor=#222222;" vertex="1" parent="1">
+          <mxGeometry x="780" y="60" width="120" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="a_staff" value="Staff" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#ffffff;strokeColor=#2c3e50;strokeWidth=1.5;fontFamily=Helvetica;fontSize=11;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="820" y="210" width="34" height="64" as="geometry" />
+        </mxCell>
+        <mxCell id="a_admin" value="Admin" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#ffffff;strokeColor=#2c3e50;strokeWidth=1.5;fontFamily=Helvetica;fontSize=11;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="820" y="390" width="34" height="64" as="geometry" />
+        </mxCell>
+        <mxCell id="uc_reg" value="Register account" style="ellipse;whiteSpace=wrap;html=1;fillColor=#edf4fc;strokeColor=#2b579a;strokeWidth=1.3;fontFamily=Helvetica;fontSize=11;fontColor=#111111;" vertex="1" parent="sys">
+          <mxGeometry x="70" y="50" width="165" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="uc_otp" value="Reset password (OTP)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#edf4fc;strokeColor=#2b579a;strokeWidth=1.3;fontFamily=Helvetica;fontSize=11;fontColor=#111111;" vertex="1" parent="sys">
+          <mxGeometry x="310" y="50" width="175" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="uc_login" value="Log in" style="ellipse;whiteSpace=wrap;html=1;fillColor=#edf4fc;strokeColor=#2b579a;strokeWidth=1.3;fontFamily=Helvetica;fontSize=11;fontColor=#111111;" vertex="1" parent="sys">
+          <mxGeometry x="190" y="150" width="160" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="uc_logout" value="Log out" style="ellipse;whiteSpace=wrap;html=1;fillColor=#edf4fc;strokeColor=#2b579a;strokeWidth=1.3;fontFamily=Helvetica;fontSize=11;fontColor=#111111;" vertex="1" parent="sys">
+          <mxGeometry x="190" y="240" width="160" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="uc_prof" value="Update profile" style="ellipse;whiteSpace=wrap;html=1;fillColor=#edf4fc;strokeColor=#2b579a;strokeWidth=1.3;fontFamily=Helvetica;fontSize=11;fontColor=#111111;" vertex="1" parent="sys">
+          <mxGeometry x="70" y="330" width="165" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="uc_add" value="Create account" style="ellipse;whiteSpace=wrap;html=1;fillColor=#edf4fc;strokeColor=#2b579a;strokeWidth=1.3;fontFamily=Helvetica;fontSize=11;fontColor=#111111;" vertex="1" parent="sys">
+          <mxGeometry x="320" y="310" width="165" height="46" as="geometry" />
+        </mxCell>
+        <mxCell id="uc_upd" value="Update account" style="ellipse;whiteSpace=wrap;html=1;fillColor=#edf4fc;strokeColor=#2b579a;strokeWidth=1.3;fontFamily=Helvetica;fontSize=11;fontColor=#111111;" vertex="1" parent="sys">
+          <mxGeometry x="320" y="375" width="165" height="46" as="geometry" />
+        </mxCell>
+        <mxCell id="uc_del" value="Delete / deactivate&amp;#xa;account" style="ellipse;whiteSpace=wrap;html=1;fillColor=#edf4fc;strokeColor=#2b579a;strokeWidth=1.3;fontFamily=Helvetica;fontSize=11;fontColor=#111111;" vertex="1" parent="sys">
+          <mxGeometry x="320" y="438" width="165" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="e2" value="" style="edgeStyle=none;html=1;endArrow=none;strokeColor=#333333;strokeWidth=1.2;" edge="1" parent="1" source="a_guest" target="uc_reg">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e3" value="" style="edgeStyle=none;html=1;endArrow=none;strokeColor=#333333;strokeWidth=1.2;" edge="1" parent="1" source="a_guest" target="uc_login">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e4" value="" style="edgeStyle=none;html=1;endArrow=none;strokeColor=#333333;strokeWidth=1.2;" edge="1" parent="1" source="a_cust" target="uc_login">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e5" value="" style="edgeStyle=none;html=1;endArrow=none;strokeColor=#333333;strokeWidth=1.2;" edge="1" parent="1" source="a_cust" target="uc_logout">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e6" value="" style="edgeStyle=none;html=1;endArrow=none;strokeColor=#333333;strokeWidth=1.2;" edge="1" parent="1" source="a_cust" target="uc_prof">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e7" value="" style="edgeStyle=none;html=1;endArrow=none;strokeColor=#333333;strokeWidth=1.2;" edge="1" parent="1" source="a_staff" target="uc_login">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e8" value="" style="edgeStyle=none;html=1;endArrow=none;strokeColor=#333333;strokeWidth=1.2;" edge="1" parent="1" source="a_staff" target="uc_logout">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e9" value="" style="edgeStyle=none;html=1;endArrow=none;strokeColor=#333333;strokeWidth=1.2;" edge="1" parent="1" source="a_staff" target="uc_prof">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e10" value="" style="edgeStyle=none;html=1;endArrow=none;strokeColor=#333333;strokeWidth=1.2;" edge="1" parent="1" source="a_admin" target="uc_add">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e11" value="" style="edgeStyle=none;html=1;endArrow=none;strokeColor=#333333;strokeWidth=1.2;" edge="1" parent="1" source="a_admin" target="uc_upd">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e12" value="" style="edgeStyle=none;html=1;endArrow=none;strokeColor=#333333;strokeWidth=1.2;" edge="1" parent="1" source="a_admin" target="uc_del">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e13" value="" style="edgeStyle=none;html=1;endArrow=block;endFill=0;endSize=12;strokeColor=#333333;strokeWidth=1.3;exitX=0.5;exitY=0;entryX=0.5;entryY=1;entryDy=26;entryPerimeter=0;" edge="1" parent="1" source="a_admin" target="a_staff">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e14" value="«extend»" style="edgeStyle=none;html=1;dashed=1;dashPattern=5 4;endArrow=open;endSize=10;strokeColor=#2b579a;strokeWidth=1.2;fontFamily=Helvetica;fontSize=10;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="uc_otp" target="uc_login">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e15" value="" style="edgeStyle=none;html=1;endArrow=none;strokeColor=#333333;strokeWidth=1.2;" edge="1" parent="1" source="uc_otp" target="a_email">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

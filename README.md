@@ -33,8 +33,8 @@ This repository documents the **business analysis work** behind the project – 
 
 | Role | Needs | Main functions |
 |---|---|---|
-| **Guest** (not logged in) | See what the restaurant offers before visiting | View home page, menu and contact details; register; log in |
-| **Customer** (inherits Guest) | Order or book quickly, pay conveniently, follow up | Cart, checkout (cash / VietQR), table booking, order history, profile |
+| **Guest** (not logged in) | See what the restaurant offers before visiting | Browse & search menu; register; log in |
+| **Customer** (logged in) | Order or book quickly, pay conveniently, follow up | Browse menu, cart, checkout (cash / VietQR), table booking, order & booking history, profile |
 | **Staff** | Process orders, payments and bookings during service | Update order status, confirm payments, approve bookings, manage tables and menu, reports |
 | **Admin** (owner, inherits Staff) | Control the system and its users | Everything staff can do, plus user and role management |
 | *Email service, VietQR* | *Supporting systems* | *Send password-reset OTP; generate bank-transfer QR codes* |
@@ -58,7 +58,7 @@ This repository documents the **business analysis work** behind the project – 
 
 ## 5. Key business processes (To-Be)
 
-Swimlane diagrams in simplified BPMN notation (○ start, ◎ end, ◇ decision, dashed line = optional path). Both diagrams match the behaviour of the delivered website.
+BPMN 2.0 collaboration diagrams with two separate pools (**Customer** and **Com Que Ha Thanh** – Website & Staff lanes): solid arrows denote Sequence Flows within a pool; dashed arrows denote Message Flows between pools.
 
 **Process 1 – Online order and payment**
 
@@ -71,13 +71,13 @@ stateDiagram-v2
   direction LR
   [*] --> Pending: Customer places order
   Pending --> Confirmed: Staff accepts
-  Confirmed --> Preparing
-  Preparing --> Ready
-  Ready --> Completed: Paid and served / delivered
-  Pending --> Cancelled
-  Confirmed --> Cancelled
-  Preparing --> Cancelled
-  Ready --> Cancelled
+  Confirmed --> Preparing: Kitchen starts
+  Preparing --> Ready: Dishes ready
+  Ready --> Completed: Paid and served / delivered (dine-in: table → Available)
+  Pending --> Cancelled: Cancelled (refund if prepaid)
+  Confirmed --> Cancelled: Cancelled (refund if prepaid)
+  Preparing --> Cancelled: Cancelled (refund if prepaid)
+  Ready --> Cancelled: Cancelled (refund if prepaid)
   Completed --> [*]
   Cancelled --> [*]
 ```
@@ -91,11 +91,12 @@ Payment status is tracked separately (*Unpaid → Paid*). Staff may skip forward
 ```mermaid
 stateDiagram-v2
   direction LR
-  [*] --> Pending: Customer submits booking (table → Reserved)
-  Pending --> Confirmed: Staff accepts
-  Pending --> Cancelled: Staff rejects
-  Confirmed --> Completed: Guests served (table → Available)
-  Confirmed --> Cancelled: No-show or customer called to cancel (table → Available)
+  [*] --> Pending: Customer submits booking (slot held by date/time)
+  Pending --> Confirmed: Staff accepts (deposit verified if any)
+  Pending --> Cancelled: Staff rejects (slot released; refund deposit if paid)
+  Confirmed --> Seated: Guests arrive (table → Occupied)
+  Seated --> Completed: Guests finish dining (table → Available)
+  Confirmed --> Cancelled: No-show or customer cancels (slot released; apply deposit policy)
   Completed --> [*]
   Cancelled --> [*]
 ```
@@ -104,15 +105,15 @@ stateDiagram-v2
 
 ![Use case overview](assets/diagrams/uc-overview.png)
 
-Login is written as a precondition, not drawn as «include»; «extend» is used only for optional behaviour.
+Login is written as a precondition, not drawn as «include»; «extend» is used only for optional behaviour. Primary actors sit on the left; internal staff and external supporting systems (`Email Service`, `VietQR API`) sit on the right.
 
 | Module | Use cases |
 |---|---|
-| Account | Register · Log in · Reset password by OTP «extend» Log in · Log out · Update profile · *Admin:* add / update / delete account |
-| Menu | View menu · Search / filter dishes «extend» View menu · *Staff:* add / edit / delete dish · set availability |
-| Tables & reservations | Book a table · Pay deposit by VietQR «extend» Book a table · *Staff:* approve / reject reservation · add table · update table status · delete table |
-| Cart & orders | Add to cart · Update cart · Checkout · Pay by VietQR «extend» Checkout · View my orders · *Staff:* view / filter orders · update order status · confirm payment · export to Excel |
-| Reports | *Staff:* revenue, order and customer reports |
+| Account | Register account · Log in · Reset password (OTP) «extend» Log in · Log out · Update profile · *Admin:* create / update / delete or deactivate account |
+| Menu | View menu · Search / filter dishes «extend» View menu · *Staff:* add / edit dish · set availability · delete unsold dish |
+| Tables & reservations | Book a table · Generate deposit VietQR «extend» Book a table · View my reservations · *Staff:* view reservation list · approve / reject · complete / cancel · add / edit table · update table status · delete unused table |
+| Cart & orders | Add dish to cart · Update / remove cart items · Place order (Checkout) · Generate payment VietQR «extend» Checkout · View my orders & details · *Staff:* view order list & details · filter orders «extend» View order list · update order status · confirm payment |
+| Reports | *Staff:* view revenue & order dashboard · filter sales report by date range «extend» Dashboard · export report to Excel «extend» Filter sales report |
 
 <details>
 <summary>Module use case diagrams</summary>
@@ -122,6 +123,8 @@ Login is written as a precondition, not drawn as «include»; «extend» is used
 | ![](assets/diagrams/uc-account.png) | ![](assets/diagrams/uc-menu.png) |
 | **Tables & reservations** | **Cart & orders** |
 | ![](assets/diagrams/uc-reservation.png) | ![](assets/diagrams/uc-cart-order.png) |
+| **Reports & analytics** | |
+| ![](assets/diagrams/uc-reports.png) | |
 
 </details>
 
@@ -150,7 +153,7 @@ Login is written as a precondition, not drawn as «include»; «extend» is used
 | BR-13 | Guests per booking: from 1 up to the capacity of the selected table |
 | BR-14 | An order can be marked *Completed* only after staff confirm the payment |
 | BR-15 | The VietQR transfer note is the order number, so every transfer can be matched to one order |
-| BR-16 | Table status follows the process: booked → *Reserved*, dine-in order → *Occupied*, completed or cancelled → *Available* |
+| BR-16 | Future bookings are checked against `reservations(table_id, date, time)` rather than locking `tables.status` early; seating / dine-in order → *Occupied*, completed or cancelled → *Available* |
 
 ## 9. Traceability
 
