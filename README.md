@@ -5,13 +5,13 @@
 
 ## Executive Summary
 
-- **Problem Statement:** Traditional small restaurants relying on phone calls, paper notebooks and free-text bank transfers face three operational bottlenecks: busy phone lines during peak lunch/dinner hours, double-booked or over-capacity tables, and slow end-of-day payment reconciliation with no reliable daily revenue view.
-- **Proposed Solution:** Designed and built a centralized web application (PHP 8 / MySQL) covering online menu browsing, capacity-checked table reservations, online ordering with pre-filled `order_number` VietQR transfers, staff payment confirmation and paid-order revenue reporting — then audited the finished build against the specification to close 6 of 9 identified gaps.
-- **Expected Outcomes *(proposed targets for a real rollout, not measured live results)*:** Shift ≥ 30% of repeat takeaway/table bookings online within 3 months, eliminate exact-slot double bookings, cut daily bank-transfer reconciliation effort by ≥ 50%, and ensure 100% of dashboard revenue reflects verified paid orders.
+- **Problem:** A small traditional restaurant taking orders and bookings by phone and paper notebooks faces busy phone lines at lunch and dinner, double-booked or over-capacity tables, and slow end-of-day checking of bank transfers with no clear daily revenue view.
+- **Approach:** I designed and built a web application in PHP 8 and MySQL covering online menu browsing, capacity-checked table booking, online ordering with pre-filled `order_number` VietQR transfers, staff payment confirmation and paid-order revenue reports. Afterward, I reviewed the finished site against the specification and fixed 6 of the 9 gaps found.
+- **Target outcomes *(proposed for a real rollout, not measured live results)*:** Move at least 30% of repeat takeaway orders and table bookings online within 3 months, eliminate exact-slot double bookings, cut daily transfer-checking time in half, and ensure dashboard revenue only counts confirmed paid orders.
 
 ### At a glance
 
-| 4 user roles | 3 options evaluated | 20 use cases specified | 16 business rules | 16 user stories | 7-table 3NF ERD | 9 gaps found · 6 fixed |
+| 4 user roles | 3 options compared | 20 use cases specified | 16 business rules | 16 user stories | 7-table data model | 9 gaps found · 6 fixed |
 |:---:|:---:|:---:|:---:|:---:|:---:|:---:|
 
 | Document | What it contains |
@@ -52,25 +52,25 @@
 | Tables marked free/busy by memory | Tables shown busy after guests leave | Table status updated automatically by bookings and orders | BR-16 |
 | Owner adds up the day from paper | No reliable revenue figure | Dashboard and reports based on paid orders; Excel export | US-13, US-14 |
 
-## 4. Scope & Alternative Analysis
+## 4. Scope and options considered
 
-### 4.1 Solution Options Evaluation
+### 4.1 Comparing payment and ordering options
 
-Before committing to the MVP design, three implementation options for ordering and bank-transfer reconciliation were evaluated for a single-branch traditional restaurant with tight budget constraints:
+Before building the MVP, I compared three realistic approaches for a single-branch restaurant with a small budget:
 
-| Option | Description | Business Fit | Cost | Complexity & Effort | Operational Risk | Verdict |
+| Option | Idea | Fits the problem | Cost | Effort | Risk | Decision |
 |---|---|---|---|---|---|---|
-| **Option A – Static Menu + Phone/Cash Only** | Publish an online menu website; continue taking bookings and orders by phone and cash/manual bank transfer | Low – does not solve double bookings, missed peak calls or transfer matching | Very low | Low | High – manual errors and unverified revenue persist | Rejected |
-| **Option B – Full Payment Gateway / Bank Webhook** | Integrate commercial gateway or auto-reconciliation webhook (VNPay / PayOS / SePay) to auto-mark orders paid | High – zero manual reconciliation | Medium–High (transaction/monthly fees + merchant KYC) | High (webhook security, retry & refund handling) | Medium – external dependency & fee margin impact | Deferred to Phase 2 |
-| **Option C – Web App + Pre-filled Order-Code VietQR + Staff Confirmation** | Generate dynamic VietQR pre-filling exact `total_amount` and unique `order_number`; staff verify bank statement and click *Confirm payment* | **High** – eliminates free-text transfer ambiguity with zero transaction fee | **Low** (free VietQR API + self-hosted PHP/MySQL) | **Medium** – clean fit for MVP timeline | **Low** – controlled via BR-14 (cannot complete unpaid order) | **Selected (MVP)** |
+| **Option A: Online menu only** | Put the menu online, keep taking orders and bookings by phone and cash/manual transfer | Low - does not fix double bookings, busy phones or transfer matching | Very low | Low | High - manual mistakes and unclear revenue stay the same | Not chosen |
+| **Option B: Paid payment gateway / auto webhook** | Connect a gateway or bank webhook (VNPay / PayOS / SePay) to confirm transfers automatically | High - no manual transfer checking | Medium to high (transaction or monthly fees) | High (webhook security, retries, refunds) | Medium - extra fees cut into small-restaurant margin | Planned for Phase 2 |
+| **Option C: Web app with order-code VietQR + staff confirmation** | Generate a VietQR code with exact amount and `order_number` pre-filled; staff check the bank app and click *Confirm payment* | **High** - removes free-text transfer confusion with zero fee | **Low** (free VietQR API, self-hosted PHP/MySQL) | **Medium** - fits MVP scope | **Low** - controlled by BR-14 (cannot complete unpaid order) | **Chosen (MVP)** |
 
-**Decision rationale:** Option C resolves ~80% of the transfer-matching pain point without introducing gateway fees or merchant-approval overhead, while designing `orders.order_number` and `orders.payment_status` cleanly so Option B (webhook auto-reconciliation) can plug in seamlessly in Phase 2.
+**Why Option C:** It removes most of the bank-transfer matching hassle without adding transaction fees, while keeping `orders.order_number` and `orders.payment_status` structured so automatic webhook confirmation (Option B) can be added cleanly in Phase 2.
 
-### 4.2 Scope Boundaries
+### 4.2 Scope
 
-**In scope (Phase 1 – MVP):** accounts (register, login, OTP password reset, profile, user management), menu (dishes, availability, search), cart and checkout with pre-filled VietQR, staff payment confirmation, tables and reservations, forward-only order processing, dashboard, reports and Excel export.
+**In scope (Phase 1 - MVP):** accounts (register, login, OTP password reset, profile, user management), menu (dishes, availability, search), cart and checkout with pre-filled VietQR, staff payment confirmation, tables and reservations, forward-only order status, dashboard, reports and Excel export.
 
-**Out of scope for MVP:** delivery tracking and shipper management, automated bank-webhook payment confirmation, promotions and loyalty points, multi-branch support, dish category CRUD.
+**Out of scope for MVP:** delivery tracking and shipper management, automatic bank-webhook payment confirmation, promotions and loyalty points, multi-branch support, dish category CRUD.
 
 ## 5. Key business processes (To-Be)
 
@@ -208,36 +208,36 @@ After building the system I walked every process end to end against the specific
 | 8 | Booking page promises "cancelled automatically after 15 minutes late", but nothing does this | Customers are told a rule the system does not apply | Decide the no-show policy; add a scheduled job or remove the promise | Open – business decision |
 | 9 | Deleting a table removes its past reservations; accounts cannot be locked | Lost booking history; abusive users cannot be blocked | RESTRICT foreign key or deactivate tables; add account status | Open |
 
-## 12. Implementation Roadmap, Assumptions & Success Metrics
+## 12. Roadmap, assumptions and proposed metrics
 
-### 12.1 Phased Implementation Roadmap
+### 12.1 Rollout plan
 
-| Phase | Goal | Key Deliverables | Dependencies / Decisions Needed |
+| Phase | Goal | Main deliverables | Waiting on |
 |---|---|---|---|
-| **Phase 1 – Core MVP *(Delivered & Audited)*** | Digitize menu, bookings, orders, VietQR transfer matching and verified revenue reporting | 4 core modules, 7-table 3NF DB, RBAC, 10-min OTP, pre-filled `order_number` VietQR, staff *Confirm payment*, 6 in-scope audit fixes | Complete |
-| **Phase 2 – Controls & Automation *(Proposed)*** | Close remaining business-decision gaps (#7, #8, #9) and automate reconciliation | Overlap-window booking lock (90/120 min), scheduled no-show auto-cancel job, table soft-delete & user account lock, bank webhook integration (SePay/PayOS), configurable delivery fee | Owner sign-off on Q1–Q5 below |
+| **Phase 1: Core MVP *(built and reviewed)*** | Move menu, table bookings, online orders, VietQR transfer matching and paid-order revenue onto one site | 4 core modules, 7-table database, RBAC, 10-min OTP, pre-filled `order_number` VietQR, staff *Confirm payment*, 6 review fixes | Done |
+| **Phase 2: Controls and automation *(planned)*** | Close the 3 open gaps (#7, #8, #9) and automate transfer checks | Block overlapping booking windows (90 or 120 min), auto-cancel late no-shows, soft-delete tables and lock accounts, add bank webhook confirmation (SePay/PayOS), add delivery fee rules | Owner decisions Q1 to Q5 below |
 
-### 12.2 Assumptions & Open Questions (Owner Decisions Required)
+### 12.2 Assumptions and open questions
 
-Because this was an individual course project without a live client, business policies below are explicitly logged as open decisions to confirm before any real deployment:
+Because this was an individual course project without a real client, these business rules would be confirmed with the restaurant owner before launch:
 
 | # | Question for the owner | Why it matters |
 |---|---|---|
-| Q1 | How long does a standard table booking last (90 or 120 minutes)? | Required to block overlapping slots (Finding #7) |
-| Q2 | What is the late-arrival grace period and deposit forfeiture policy? | Defines the no-show auto-cancel job and refund rule (Finding #8) |
-| Q3 | What are the delivery zones and delivery fee rules? | Delivery address is currently free text with no fee calculation |
-| Q4 | Should only the cashier/owner confirm payments, or any staff member? | Separation of duties for cash/transfer handling |
-| Q5 | Should customers be allowed to self-cancel orders/bookings online? | Currently customers must call the restaurant to cancel |
+| Q1 | How long does a table booking last (90 or 120 minutes)? | Needed to block overlapping bookings (Finding #7) |
+| Q2 | How many minutes late counts as a no-show, and is the deposit refunded? | Defines the auto-cancel rule and deposit policy (Finding #8) |
+| Q3 | What are the delivery zones and fees? | Delivery address is currently free text with no fee |
+| Q4 | Can any staff member confirm payments, or only the cashier/owner? | Separation of duties for handling cash and transfers |
+| Q5 | Should customers be able to cancel orders or bookings online? | Today they have to call the restaurant |
 
-### 12.3 Proposed Success Metrics *(Targets to Agree With Owner, Not Measured Results)*
+### 12.3 Proposed success metrics *(targets to agree with the owner, not measured results)*
 
-| Metric | Formula | Data Source | Cadence | Proposed Target *(Assumption)* |
+| Metric | How to measure | Data source | Review period | Target *(proposed)* |
 |---|---|---|---|---|
-| **Online Order Share** | `Online orders ÷ Total daily orders × 100%` | `orders` vs POS/phone log | Monthly (first 3 months) | Reach ≥ 30% of takeaway/booking volume |
-| **Bank-Transfer Reconciliation Time** | Avg minutes spent matching daily transfers at close | Staff operational log + `orders.order_number` | Weekly | Reduce by ≥ 50% vs manual free-text notes |
-| **Exact-Slot Double-Booking Rate** | `Conflicting bookings ÷ Total confirmed bookings × 100%` | `reservations(table_id, reservation_date, reservation_time)` | Monthly | 0% exact-slot conflicts (and 0% overlap after Phase 2) |
-| **Paid-Order Revenue Integrity** | `Completed orders with payment_status = 'paid' ÷ Completed orders` | `orders(status, payment_status)` | Continuous | 100% (enforced by BR-14) |
-| **Checkout Completion Rate** | `Saved orders ÷ Checkout sessions started × 100%` | Web analytics / session log + `orders` | Bi-weekly | ≥ 75% completion |
+| **Online order share** | Online orders / total daily orders | `orders` vs counter/phone log | Monthly (first 3 months) | At least 30% of takeaway orders and bookings |
+| **Transfer matching time** | Average minutes staff spend matching bank transfers at closing | Staff daily check + `orders.order_number` | Weekly | Cut by at least 50% compared to free-text notes |
+| **Double-booking rate** | Conflicting table bookings / total confirmed bookings | `reservations` (`table_id`, `reservation_date`, `reservation_time`) | Monthly | 0% exact-slot conflicts (and 0% overlap in Phase 2) |
+| **Paid-order revenue accuracy** | Completed orders marked `paid` / total completed orders | `orders` (`status`, `payment_status`) | Ongoing | 100% (enforced by BR-14) |
+| **Checkout completion rate** | Saved orders / checkout sessions started | Web session log + `orders` | Every 2 weeks | At least 75% |
 
 ## 13. Tools
 
