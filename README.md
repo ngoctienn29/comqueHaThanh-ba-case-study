@@ -83,6 +83,7 @@ BPMN 2.0 collaboration diagrams with two separate pools (**Customer** and **Com 
 Order status lifecycle:
 
 ```mermaid
+%%{init: {"theme": "neutral"}}%%
 stateDiagram-v2
   direction LR
   [*] --> Pending: Customer places order
@@ -105,6 +106,7 @@ Payment status is tracked separately (*Unpaid → Paid*). Staff may skip forward
 ![Table reservation process](assets/diagrams/process-reservation.png)
 
 ```mermaid
+%%{init: {"theme": "neutral"}}%%
 stateDiagram-v2
   direction LR
   [*] --> Pending: Customer submits booking (slot held by date/time)
